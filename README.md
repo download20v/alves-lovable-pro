@@ -24,3 +24,20 @@ Projeto estático: publique a raiz do repositório em um serviço de hospedagem 
 
 ## Segurança
 Não coloque tokens, senhas ou chaves privadas nos arquivos do frontend ou no repositório.
+
+
+## Backend seguro de IA
+
+O proxy de IA fica em `backend/` e é publicado separadamente como serviço Node.js no Render.
+
+- Endpoint de status: `/api/health`
+- Endpoint de conversa: `POST /api/chat`
+- Compatível com APIs no formato OpenAI Chat Completions.
+- A chave do provedor fica exclusivamente na variável privada `AI_API_KEY` do serviço Render.
+- Variáveis opcionais: `AI_BASE_URL`, `AI_MODEL` e `APP_ORIGIN`.
+
+### Ativação do provedor
+
+No serviço **alves-lovable-pro-api** do Render, abra Environment e adicione `AI_API_KEY` com uma chave válida de um provedor compatível. Nunca coloque essa chave nos arquivos do site, no navegador ou no GitHub. O backend usa por padrão `https://api.openai.com/v1` e o modelo `gpt-4o-mini`; altere `AI_BASE_URL` e `AI_MODEL` se usar outro provedor compatível.
+
+Sem essa chave, o endpoint informa que a IA ainda não foi configurada. A infraestrutura não simula uma integração ativa.
