@@ -90,6 +90,45 @@ function zipStore(entries){
  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
  return new Blob([...local,...central,end],{type:"application/zip"});
 }
+function backupProject(){
+ const payload={format:"alves-lovable-pro",version:1,exportedAt:new Date().toISOString(),files};
+ download("alves-lovable-pro-projeto.json",JSON.stringify(payload,null,2),"application/json");
+}
+function importProjectFile(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const payload=JSON.parse(String(reader.result||""));
+   if(payload.format!=="alves-lovable-pro"||!payload.files||typeof payload.files!=="object"||Array.isArray(payload.files))throw new Error("Arquivo de projeto inválido.");
+   const imported={};
+   for(const [name,value] of Object.entries(payload.files)){
+    if(!/^[a-zA-Z0-9._-]+$/.test(name)||typeof value!=="string")continue;
+    imported[name]=value;
+   }
+   if(!Object.keys(imported).length)throw new Error("Nenhum arquivo válido foi encontrado.");
+   if(!confirm("Abrir este projeto? Os arquivos atuais serão substituídos."))return;
+   Object.keys(files).forEach(k=>delete files[k]);Object.assign(files,imported);
+   Object.keys(titles).forEach(k=>delete titles[k]);Object.keys(files).forEach(k=>titles[k]=k);
+   const preferred=files["index.html"]?"index.html":Object.keys(files)[0];
+   document.querySelectorAll(".file").forEach(b=>b.remove());
+   for(const name of Object.keys(files)){
+    const b=document.createElement("button");b.className="file";b.dataset.file=name;b.innerHTML="<span>FILE</span><span></span>";b.lastElementChild.textContent=name;
+    document.getElementById("newFileBtn").before(b);
+   }
+   bindFileButtons();showFile(preferred);persist();preview();alert("Projeto aberto com sucesso.");
+  }catch(err){alert(err.message||"Não foi possível abrir o projeto.");}
+ };
+ reader.readAsText(file);
+}
+document.getElementById("backupBtn").addEventListener("click",backupProject);
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importProjectFile(f);e.target.value="";});
+document.getElementById("deleteFileBtn").addEventListener("click",()=>{
+ if(["index.html","style.css","app.js"].includes(current)){alert("Os três arquivos principais não podem ser excluídos.");return;}
+ if(!confirm("Excluir "+current+"?"))return;
+ delete files[current];delete titles[current];const button=document.querySelector('.file[data-file="'+CSS.escape(current)+'"]');if(button)button.remove();
+ showFile("index.html");persist();preview();
+});
 function exportProject(){
  const entries=Object.entries(files).map(([name,content])=>({name,content}));
  entries.push({name:"README-ALVES-LOVABLE-PRO.txt",content:"ALVES LOVABLE PRO\\nProduzido por Francisco Alves\\n\\nProjeto exportado do editor.\\n"});
