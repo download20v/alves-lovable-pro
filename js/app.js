@@ -171,9 +171,46 @@ function answerPrompt(prompt){
  if(p.includes("cor")||p.includes("visual")||p.includes("design")) return "Edite style.css para alterar cores, fontes, espaçamentos e layout. Recomendo centralizar as cores em variáveis CSS dentro de :root para manter a identidade visual consistente.";
  return "Entendi sua solicitação: “"+prompt+"”. Esta versão inicial possui assistente guiado local, sem conexão com um modelo de IA. Para gerar e alterar arquivos automaticamente com IA real, precisamos configurar um provedor e um backend seguro; isso não consome créditos do Lovable.";
 }
-document.getElementById("promptForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("promptInput");const value=input.value.trim();if(!value)return;addMessage(value,"user");input.value="";setTimeout(()=>addMessage(answerPrompt(value),"bot"),180);});
+const AI_API="https://alves-lovable-pro-api.onrender.com";
+const aiStatus=document.getElementById("aiStatus");
+async function checkAI(){
+ try{const r=await fetch(AI_API+"/api/health");const d=await r.json();if(d.aiConfigured){aiStatus.textContent="IA conectada · "+d.model;aiStatus.className="ai-status ready";}else{aiStatus.textContent="Backend ativo · falta configurar a chave privada";aiStatus.className="ai-status offline";}}
+ catch(e){aiStatus.textContent="Backend de IA iniciando ou indisponível";aiStatus.className="ai-status offline";}
+}
+function addProjectFile(name,code){
+ const allowed=[".html",".css",".js",".json",".txt",".md"].some(ext=>name.toLowerCase().endsWith(ext));
+ if(!allowed||name.includes("/")||name.includes("\\")||name.includes("..")||name.startsWith(".")||name.includes(" "))return false;
+ files[name]=code;titles[name]=name;
+ if(!document.querySelector('.file[data-file="'+CSS.escape(name)+'"]')){
+  const b=document.createElement("button");b.className="file";b.dataset.file=name;b.innerHTML="<span>FILE</span><span></span>";b.lastElementChild.textContent=name;
+  document.getElementById("newFileBtn").before(b);bindFileButtons();
+ }
+ return true;
+}
+async function sendToAI(prompt){
+ files[current]=editor.value;
+ const context=Object.entries(files).slice(0,12).map(([name,code])=>"\\n--- "+name+" ---\\n"+code).join("");
+ try{
+  aiStatus.textContent="IA processando sua solicitação…";aiStatus.className="ai-status";
+  const response=await fetch(AI_API+"/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Pedido: "+prompt+"\\n\\nArquivos atuais do projeto:"+context}]})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Falha no serviço de IA (HTTP "+response.status+").");
+  let parsed;try{parsed=JSON.parse(data.content);}catch(e){addMessage(data.content||"Resposta vazia.","bot");return;}
+  const changes=parsed.files&&typeof parsed.files==="object"?parsed.files:{};
+  let count=0;
+  for(const [name,code] of Object.entries(changes).slice(0,12)){if(typeof code==="string"&&code.length<150000&&addProjectFile(name,code))count++;}
+  if(count){const first=Object.keys(changes).find(n=>files[n]);showFile(first||current);persist();preview();addMessage((parsed.message||"Alterações aplicadas.")+" Arquivos modificados: "+count+". Confira o editor e a prévia.","bot");}
+  else addMessage(parsed.message||"A IA respondeu sem alterações de arquivos.","bot");
+  aiStatus.textContent="IA conectada · resposta recebida";aiStatus.className="ai-status ready";
+ }catch(err){
+  aiStatus.textContent="IA não configurada ou indisponível";aiStatus.className="ai-status offline";
+  addMessage(err.message+" Para ativar a IA, configure AI_API_KEY nas variáveis privadas do serviço alves-lovable-pro-api no Render. A chave fica somente no servidor; não a coloque no GitHub nem no editor.","bot");
+ }
+}
+document.getElementById("promptForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("promptInput");const value=input.value.trim();if(!value)return;addMessage(value,"user");input.value="";await sendToAI(value);});
 document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{document.getElementById("promptInput").value=b.textContent;document.getElementById("promptInput").focus();}));
 let installPrompt;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const btn=document.getElementById("installBtn");btn.hidden=false;btn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.hidden=true;},{once:true});});
+checkAI();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 })();
