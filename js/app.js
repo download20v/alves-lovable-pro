@@ -44,6 +44,7 @@ function persist(){
  catch(e){ saveState.textContent="● Não foi possível salvar"; }
 }
 function showFile(name){
+ if(!Object.prototype.hasOwnProperty.call(files,name))return;
  current=name; editor.value=files[name]||""; document.getElementById("fileTitle").textContent=titles[name]||name;
  document.querySelectorAll(".file").forEach(b=>b.classList.toggle("active",b.dataset.file===name));
  updateLines();
@@ -97,7 +98,19 @@ function exportProject(){
 load();showFile(current);preview();
 editor.addEventListener("input",()=>{files[current]=editor.value;updateLines();persist();});
 editor.addEventListener("scroll",()=>{lineNumbers.scrollTop=editor.scrollTop;});
-document.querySelectorAll(".file").forEach(b=>b.addEventListener("click",()=>showFile(b.dataset.file)));
+function bindFileButtons(){document.querySelectorAll(".file").forEach(b=>{if(!b.dataset.bound){b.dataset.bound="1";b.addEventListener("click",()=>showFile(b.dataset.file));}});}
+bindFileButtons();
+document.getElementById("newFileBtn").addEventListener("click",()=>{
+ const name=prompt("Nome do novo arquivo (ex.: contato.html, imagens.css ou funcoes.js):");
+ if(!name)return;
+ const clean=name.trim();
+ const allowed=[".html",".css",".js",".json",".txt",".md"].some(ext=>clean.toLowerCase().endsWith(ext));
+ if(!clean||clean.includes("/")||clean.includes("\\")||clean.includes(" ")||!allowed){alert("Use um nome simples, sem pastas ou espaços, com extensão .html, .css, .js, .json, .txt ou .md.");return;}
+ if(Object.prototype.hasOwnProperty.call(files,clean)){alert("Esse arquivo já existe.");return;}
+ files[clean]="";titles[clean]=clean;
+ const b=document.createElement("button");b.className="file";b.dataset.file=clean;b.innerHTML="<span>FILE</span><span></span>";b.lastElementChild.textContent=clean;
+ document.getElementById("newFileBtn").before(b);bindFileButtons();showFile(clean);persist();
+});
 document.getElementById("runBtn").addEventListener("click",()=>{files[current]=editor.value;persist();preview();switchView("preview");});
 document.getElementById("refreshPreview").addEventListener("click",()=>{files[current]=editor.value;preview();});
 document.getElementById("exportBtn").addEventListener("click",exportProject);
