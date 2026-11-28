@@ -41,3 +41,7 @@ O proxy de IA fica em `backend/` e é publicado separadamente como serviço Node
 No serviço **alves-lovable-pro-api** do Render, abra Environment e adicione `AI_API_KEY` com uma chave válida de um provedor compatível. Nunca coloque essa chave nos arquivos do site, no navegador ou no GitHub. O backend usa por padrão `https://api.openai.com/v1` e o modelo `gpt-4o-mini`; altere `AI_BASE_URL` e `AI_MODEL` se usar outro provedor compatível.
 
 Sem essa chave, o endpoint informa que a IA ainda não foi configurada. A infraestrutura não simula uma integração ativa.
+
+
+## Versão de desenvolvimento
+Interface web com backup/importação de projeto, gestão básica de arquivos e assistente conectado ao proxy de IA. Consulte o indicador de conexão dentro do painel Assistente IA para verificar a configuração do provedor.
