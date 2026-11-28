@@ -1,0 +1,100 @@
+(() => {
+"use strict";
+const defaults = {
+ "index.html": `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu projeto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="hero">
+  <span class="tag">MEU PRIMEIRO PROJETO</span>
+  <h1>Olá, mundo!</h1>
+  <p>Este é seu espaço para transformar ideias em experiências digitais.</p>
+  <button id="helloButton">Clique para começar</button>
+</main>
+<script src="app.js"><\/script>
+</body>
+</html>`,
+ "style.css": `*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#f4f7fb}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.tag{color:#0d9b70;font-size:12px;font-weight:bold;letter-spacing:2px}
+h1{font-size:clamp(42px,8vw,76px);margin:16px 0}
+p{color:#aab8ca;max-width:520px;line-height:1.7}
+button{margin-top:18px;padding:13px 20px;border:0;border-radius:9px;background:#37d69a;color:#062015;font-weight:bold;cursor:pointer}`,
+ "app.js": `document.getElementById('helloButton')?.addEventListener('click',()=>{alert('Seu projeto está funcionando!')});`
+};
+const files = {...defaults};
+let current = "index.html";
+const editor = document.getElementById("codeEditor");
+const lineNumbers = document.getElementById("lineNumbers");
+const frame = document.getElementById("previewFrame");
+const saveState = document.getElementById("saveState");
+const titles = {"index.html":"index.html","style.css":"style.css","app.js":"app.js"};
+const storageKey = "alvesLovableProProjectV1";
+function load(){
+ try { const saved=JSON.parse(localStorage.getItem(storageKey)||"null"); if(saved&&saved.files) Object.assign(files,saved.files); } catch(e){}
+}
+function persist(){
+ try { localStorage.setItem(storageKey,JSON.stringify({files,updatedAt:new Date().toISOString()})); saveState.textContent="● Salvo neste dispositivo"; }
+ catch(e){ saveState.textContent="● Não foi possível salvar"; }
+}
+function showFile(name){
+ current=name; editor.value=files[name]||""; document.getElementById("fileTitle").textContent=titles[name]||name;
+ document.querySelectorAll(".file").forEach(b=>b.classList.toggle("active",b.dataset.file===name));
+ updateLines();
+}
+function updateLines(){
+ const count=editor.value.split("\n").length;
+ lineNumbers.textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
+}
+function preview(){
+ const html=files["index.html"]||"";
+ const css=files["style.css"]||"";
+ const js=files["app.js"]||"";
+ const injected=html.includes("</head>")?html.replace("</head>",'<style>'+css.replace(/<\/style/gi,"<\\/style")+'</style></head>'):html;
+ const finalHtml=injected.replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,"").replace(/<script[^>]+src=["']app\.js["'][^>]*><\/script>/i,"");
+ const withScript=finalHtml.replace("</body>",'<script>'+js.replace(/<\/script/gi,"<\\/script")+'<\/script></body>');
+ frame.srcdoc=withScript;
+}
+function download(name,content,type="text/plain"){
+ const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportProject(){
+ const html=files["index.html"].replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,'<style>'+files["style.css"]+'</style>').replace(/<script[^>]+src=["']app\.js["'][^>]*><\/script>/i,'<script>'+files["app.js"]+'<\/script>');
+ download("alves-lovable-pro.html",html,"text/html");
+}
+load();showFile(current);preview();
+editor.addEventListener("input",()=>{files[current]=editor.value;updateLines();persist();});
+editor.addEventListener("scroll",()=>{lineNumbers.scrollTop=editor.scrollTop;});
+document.querySelectorAll(".file").forEach(b=>b.addEventListener("click",()=>showFile(b.dataset.file)));
+document.getElementById("runBtn").addEventListener("click",()=>{files[current]=editor.value;persist();preview();switchView("preview");});
+document.getElementById("refreshPreview").addEventListener("click",()=>{files[current]=editor.value;preview();});
+document.getElementById("exportBtn").addEventListener("click",exportProject);
+document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Restaurar os arquivos de exemplo?")){Object.assign(files,defaults);showFile(current);persist();preview();}});
+function switchView(view){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view+"View"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="preview")preview();
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+const chatLog=document.getElementById("chatLog");
+function addMessage(text,who){const el=document.createElement("div");el.className="chat-msg "+who;el.textContent=text;chatLog.appendChild(el);chatLog.scrollTop=chatLog.scrollHeight;}
+function answerPrompt(prompt){
+ const p=prompt.toLowerCase();
+ if(p.includes("formulário")||p.includes("formulario")) return "Posso adicionar um formulário HTML com nome, e-mail e mensagem. Abra index.html no editor e inclua os campos <form>, <input> e <textarea>. Para receber mensagens de verdade, será necessário conectar um backend ou serviço de formulários.";
+ if(p.includes("responsiv")) return "Para adaptar o site a celulares, use CSS com @media (max-width: 600px), larguras em %, max-width: 100% e unidades flexíveis como rem e vw. Posso ajudar a escrever as regras para o seu layout.";
+ if(p.includes("apresentação")||p.includes("apresentacao")||p.includes("landing")) return "Uma página de apresentação normalmente tem cabeçalho com marca, título principal, descrição, botão de ação, seção de benefícios e contato. O editor já tem um exemplo inicial que você pode modificar.";
+ if(p.includes("cor")||p.includes("visual")||p.includes("design")) return "Edite style.css para alterar cores, fontes, espaçamentos e layout. Recomendo centralizar as cores em variáveis CSS dentro de :root para manter a identidade visual consistente.";
+ return "Entendi sua solicitação: “"+prompt+"”. Esta versão inicial possui assistente guiado local, sem conexão com um modelo de IA. Para gerar e alterar arquivos automaticamente com IA real, precisamos configurar um provedor e um backend seguro; isso não consome créditos do Lovable.";
+}
+document.getElementById("promptForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("promptInput");const value=input.value.trim();if(!value)return;addMessage(value,"user");input.value="";setTimeout(()=>addMessage(answerPrompt(value),"bot"),180);});
+document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{document.getElementById("promptInput").value=b.textContent;document.getElementById("promptInput").focus();}));
+let installPrompt;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const btn=document.getElementById("installBtn");btn.hidden=false;btn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.hidden=true;},{once:true});});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+})();
