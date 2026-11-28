@@ -64,9 +64,35 @@ function preview(){
 function download(name,content,type="text/plain"){
  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function exportProject(){
- const html=files["index.html"].replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,'<style>'+files["style.css"]+'</style>').replace(/<script[^>]+src=["']app\.js["'][^>]*><\/script>/i,'<script>'+files["app.js"]+'<\/script>');
+function exportSingleHtml(){
+ const html=files["index.html"].replace(/<link[^>]+href=["']style\\.css["'][^>]*>/i,'<style>'+files["style.css"]+'</style>').replace(/<script[^>]+src=["']app\\.js["'][^>]*><\\/script>/i,'<script>'+files["app.js"]+'<\\/script>');
  download("alves-lovable-pro.html",html,"text/html");
+}
+function crc32(bytes){
+ let c=0xffffffff;
+ for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}
+ return (c^0xffffffff)>>>0;
+}
+function zipStore(entries){
+ const enc=new TextEncoder(), local=[], central=[];let offset=0;
+ const now=new Date(), dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2)), dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+ for(const entry of entries){
+  const name=enc.encode(entry.name), data=enc.encode(entry.content), crc=crc32(data);
+  const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);lh.set(name,30);
+  local.push(lh,data);
+  const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);ch.set(name,46);
+  central.push(ch);offset+=lh.length+data.length;
+ }
+ const centralSize=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+ return new Blob([...local,...central,end],{type:"application/zip"});
+}
+function exportProject(){
+ const entries=Object.entries(files).map(([name,content])=>({name,content}));
+ entries.push({name:"README-ALVES-LOVABLE-PRO.txt",content:"ALVES LOVABLE PRO\\nProduzido por Francisco Alves\\n\\nProjeto exportado do editor.\\n"});
+ const blob=zipStore(entries),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="alves-lovable-pro-projeto.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 load();showFile(current);preview();
 editor.addEventListener("input",()=>{files[current]=editor.value;updateLines();persist();});
@@ -74,7 +100,7 @@ editor.addEventListener("scroll",()=>{lineNumbers.scrollTop=editor.scrollTop;});
 document.querySelectorAll(".file").forEach(b=>b.addEventListener("click",()=>showFile(b.dataset.file)));
 document.getElementById("runBtn").addEventListener("click",()=>{files[current]=editor.value;persist();preview();switchView("preview");});
 document.getElementById("refreshPreview").addEventListener("click",()=>{files[current]=editor.value;preview();});
-document.getElementById("exportBtn").addEventListener("click",exportProject);
+document.getElementById("exportBtn").addEventListener("click",exportProject);\ndocument.getElementById("exportHtmlBtn").addEventListener("click",exportSingleHtml);
 document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Restaurar os arquivos de exemplo?")){Object.assign(files,defaults);showFile(current);persist();preview();}});
 function switchView(view){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view+"View"));
