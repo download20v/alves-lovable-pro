@@ -65,7 +65,7 @@ function download(name,content,type="text/plain"){
  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportSingleHtml(){
- const html=files["index.html"].replace(/<link[^>]+href=["']style\\.css["'][^>]*>/i,'<style>'+files["style.css"]+'</style>').replace(/<script[^>]+src=["']app\\.js["'][^>]*><\\/script>/i,'<script>'+files["app.js"]+'<\\/script>');
+ const html=files["index.html"].replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,'<style>'+files["style.css"]+'</style>').replace(/<script[^>]+src=["']app\.js["'][^>]*><\/script>/i,'<script>'+files["app.js"]+'<\/script>');
  download("alves-lovable-pro.html",html,"text/html");
 }
 function crc32(bytes){
@@ -100,7 +100,8 @@ editor.addEventListener("scroll",()=>{lineNumbers.scrollTop=editor.scrollTop;});
 document.querySelectorAll(".file").forEach(b=>b.addEventListener("click",()=>showFile(b.dataset.file)));
 document.getElementById("runBtn").addEventListener("click",()=>{files[current]=editor.value;persist();preview();switchView("preview");});
 document.getElementById("refreshPreview").addEventListener("click",()=>{files[current]=editor.value;preview();});
-document.getElementById("exportBtn").addEventListener("click",exportProject);\ndocument.getElementById("exportHtmlBtn").addEventListener("click",exportSingleHtml);
+document.getElementById("exportBtn").addEventListener("click",exportProject);
+document.getElementById("exportHtmlBtn").addEventListener("click",exportSingleHtml);
 document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Restaurar os arquivos de exemplo?")){Object.assign(files,defaults);showFile(current);persist();preview();}});
 function switchView(view){
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view+"View"));
