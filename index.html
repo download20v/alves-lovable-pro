@@ -12,7 +12,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="#" aria-label="ALVES LOVABLE PRO início"><span class="brand-mark">A</span><span>ALVES <b>LOVABLE PRO</b><small>Produzido por Francisco Alves</small></span></a>
-  <div class="top-actions"><span class="save-state" id="saveState">● Salvo neste dispositivo</span><button class="btn ghost" id="installBtn" hidden>Instalar</button><button class="btn ghost" id="exportHtmlBtn">HTML único</button><button class="btn primary" id="exportBtn">Exportar ZIP</button></div>
+  <div class="top-actions"><span class="save-state" id="saveState">● Salvo neste dispositivo</span><button class="btn ghost" id="installBtn" hidden>Instalar</button><button class="btn ghost" id="backupBtn">Salvar projeto</button><button class="btn ghost" id="importBtn">Abrir projeto</button><input id="importFile" type="file" accept=".json,application/json" hidden><button class="btn ghost" id="exportHtmlBtn">HTML único</button><button class="btn primary" id="exportBtn">Exportar ZIP</button></div>
 </header>
 <main class="app-shell">
   <aside class="sidebar">
@@ -31,7 +31,7 @@
   <section class="workspace">
     <div class="welcome-row"><div><div class="eyebrow">SEU ESTÚDIO DE CRIAÇÃO</div><h1>Transforme ideias em projetos.</h1><p>Edite seus arquivos, teste em tempo real e exporte seu site.</p></div><div class="project-pill">PROJETO <b>Meu primeiro projeto</b></div></div>
     <section id="editorView" class="view active">
-      <div class="panel-head"><div><b id="fileTitle">index.html</b><span class="muted"> · Editor de código</span></div><div class="panel-actions"><button class="btn small ghost" id="resetBtn">Restaurar exemplo</button><button class="btn small primary" id="runBtn">▶ Executar</button></div></div>
+      <div class="panel-head"><div><b id="fileTitle">index.html</b><span class="muted"> · Editor de código</span></div><div class="panel-actions"><button class="btn small ghost" id="deleteFileBtn">Excluir arquivo</button><button class="btn small ghost" id="resetBtn">Restaurar exemplo</button><button class="btn small primary" id="runBtn">▶ Executar</button></div></div>
       <div class="editor-layout"><div class="line-numbers" id="lineNumbers">1</div><textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div>
       <div class="editor-foot"><span>HTML · CSS · JavaScript</span><span>Salvamento automático</span></div>
     </section>
