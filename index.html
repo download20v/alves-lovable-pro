@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="description" content="ALVES LOVABLE PRO — crie sites e aplicativos com editor, assistente e prévia ao vivo.">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+<title>ALVES LOVABLE PRO</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="ALVES LOVABLE PRO início"><span class="brand-mark">A</span><span>ALVES <b>LOVABLE PRO</b><small>Produzido por Francisco Alves</small></span></a>
+  <div class="top-actions"><span class="save-state" id="saveState">● Salvo neste dispositivo</span><button class="btn ghost" id="installBtn" hidden>Instalar</button><button class="btn primary" id="exportBtn">Exportar projeto</button></div>
+</header>
+<main class="app-shell">
+  <aside class="sidebar">
+    <div class="side-label">ESPAÇO DE TRABALHO</div>
+    <button class="nav active" data-view="editor">▤ <span>Editor</span></button>
+    <button class="nav" data-view="assistant">✦ <span>Assistente IA</span></button>
+    <button class="nav" data-view="preview">◫ <span>Prévia ao vivo</span></button>
+    <div class="side-divider"></div>
+    <div class="side-label">ARQUIVOS DO PROJETO</div>
+    <button class="file active" data-file="index.html">⌘ <span>index.html</span></button>
+    <button class="file" data-file="style.css"># <span>style.css</span></button>
+    <button class="file" data-file="app.js">JS <span>app.js</span></button>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Ambiente local ativo</div>
+  </aside>
+  <section class="workspace">
+    <div class="welcome-row"><div><div class="eyebrow">SEU ESTÚDIO DE CRIAÇÃO</div><h1>Transforme ideias em projetos.</h1><p>Edite seus arquivos, teste em tempo real e exporte seu site.</p></div><div class="project-pill">PROJETO <b>Meu primeiro projeto</b></div></div>
+    <section id="editorView" class="view active">
+      <div class="panel-head"><div><b id="fileTitle">index.html</b><span class="muted"> · Editor de código</span></div><div class="panel-actions"><button class="btn small ghost" id="resetBtn">Restaurar exemplo</button><button class="btn small primary" id="runBtn">▶ Executar</button></div></div>
+      <div class="editor-layout"><div class="line-numbers" id="lineNumbers">1</div><textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div>
+      <div class="editor-foot"><span>HTML · CSS · JavaScript</span><span>Salvamento automático</span></div>
+    </section>
+    <section id="assistantView" class="view assistant-view">
+      <div class="panel-head"><div><b>✦ Assistente de criação</b><span class="muted"> · Ajuda para desenvolver seu projeto</span></div></div>
+      <div class="assistant-intro"><div class="spark">✦</div><h2>O que vamos criar hoje?</h2><p>Descreva uma alteração ou peça um exemplo. Esta versão funciona localmente e não exige créditos do Lovable.</p></div>
+      <div class="suggestions"><button class="suggestion">Criar uma página de apresentação</button><button class="suggestion">Adicionar um formulário de contato</button><button class="suggestion">Deixar o site responsivo</button></div>
+      <div class="chat-log" id="chatLog"><div class="chat-msg bot">Olá! Sou o assistente do ALVES LOVABLE PRO. Posso orientar você e gerar trechos de código para inserir no editor. A conexão com um modelo de IA externo ainda não está configurada.</div></div>
+      <form id="promptForm" class="prompt-box"><textarea id="promptInput" rows="2" placeholder="Descreva o que deseja criar ou modificar..." required></textarea><button class="btn primary" type="submit">Enviar ↑</button></form>
+    </section>
+    <section id="previewView" class="view">
+      <div class="panel-head"><div><b>Prévia ao vivo</b><span class="muted"> · Resultado do seu projeto</span></div><button class="btn small ghost" id="refreshPreview">↻ Atualizar</button></div>
+      <div class="preview-wrap"><div class="browser-bar"><span></span><span></span><span></span><div>Prévia local</div></div><iframe id="previewFrame" title="Prévia do projeto" sandbox="allow-scripts allow-forms"></iframe></div>
+    </section>
+  </section>
+</main>
+<footer>ALVES LOVABLE PRO <span>•</span> Produzido por Francisco Alves <span class="footer-note">Seus arquivos ficam neste dispositivo até você exportar.</span></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
